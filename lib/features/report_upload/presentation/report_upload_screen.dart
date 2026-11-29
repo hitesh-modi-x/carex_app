@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/app_tabs.dart';
 import '../../../shared/widgets/carex_top_bar.dart';
 import '../../report_verification/presentation/report_verification_screen.dart';
 import '../domain/entities.dart';
@@ -21,6 +22,7 @@ class ReportUploadScreen extends ConsumerWidget {
     final state = ref.watch(reportUploadControllerProvider);
     final controller = ref.read(reportUploadControllerProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
+    final canPop = Navigator.of(context).canPop();
 
     void notify(String message) {
       messenger
@@ -47,59 +49,69 @@ class ReportUploadScreen extends ConsumerWidget {
       present(feedback);
     }
 
-    return Column(
-      children: <Widget>[
-        const CarexTopBar(title: 'Upload Report'),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-            children: <Widget>[
-              const _IntroSection(),
-              const SizedBox(height: 16),
-              UploadModeSelector(
-                mode: state.mode,
-                onChanged: controller.selectMode,
-              ),
-              const SizedBox(height: 16),
-              if (state.mode == ReportUploadMode.camera) ...<Widget>[
-                const ScannerViewfinder(),
-                const SizedBox(height: 10),
-                CaptureControls(
-                  isBusy: state.isBusy,
-                  onCapture: () => run(controller.captureFromCamera),
-                  onRecent: () => run(controller.pickFromGallery),
-                  onBatch: () => notify('Batch scanning is coming soon.'),
-                ),
-              ] else
-                FileDropZone(
-                  isBusy: state.isBusy,
-                  onBrowse: () => run(controller.pickDocument),
-                ),
-              const SizedBox(height: 20),
-              PortalSync(
-                onPortalTap: (portal) {
-                  notify('$portal sync is coming soon.');
-                },
-              ),
-              const SizedBox(height: 20),
-              ProcessingQueue(
-                entries: state.queue,
-                onReview: (_) {
-                  Navigator.of(context).push<void>(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ReportVerificationScreen(),
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            CarexTopBar(
+              title: 'Upload Report',
+              onBack: canPop ? () => Navigator.of(context).maybePop() : null,
+              onAvatarPressed: () => showUserProfile(context, ref),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+                children: <Widget>[
+                  const _IntroSection(),
+                  const SizedBox(height: 16),
+                  UploadModeSelector(
+                    mode: state.mode,
+                    onChanged: controller.selectMode,
+                  ),
+                  const SizedBox(height: 16),
+                  if (state.mode == ReportUploadMode.camera) ...<Widget>[
+                    const ScannerViewfinder(),
+                    const SizedBox(height: 10),
+                    CaptureControls(
+                      isBusy: state.isBusy,
+                      onCapture: () => run(controller.captureFromCamera),
+                      onRecent: () => run(controller.pickFromGallery),
+                      onBatch: () => notify('Batch scanning is coming soon.'),
                     ),
-                  );
-                },
-                onDismiss: controller.dismissEntry,
-                onHistory: () => notify('Processing history is coming soon.'),
+                  ] else
+                    FileDropZone(
+                      isBusy: state.isBusy,
+                      onBrowse: () => run(controller.pickDocument),
+                    ),
+                  const SizedBox(height: 20),
+                  PortalSync(
+                    onPortalTap: (portal) {
+                      notify('$portal sync is coming soon.');
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  ProcessingQueue(
+                    entries: state.queue,
+                    onReview: (_) {
+                      Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ReportVerificationScreen(),
+                        ),
+                      );
+                    },
+                    onDismiss: controller.dismissEntry,
+                    onHistory: () =>
+                        notify('Processing history is coming soon.'),
+                  ),
+                  const SizedBox(height: 20),
+                  const ComplianceFooter(),
+                ],
               ),
-              const SizedBox(height: 20),
-              const ComplianceFooter(),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

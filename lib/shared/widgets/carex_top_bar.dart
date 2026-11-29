@@ -9,6 +9,7 @@ class CarexTopBar extends StatelessWidget {
     this.avatarInitial,
     this.onNotificationsPressed,
     this.onBack,
+    this.onAvatarPressed,
     this.showNotifications = true,
     this.showBrandLabel = true,
   });
@@ -17,6 +18,7 @@ class CarexTopBar extends StatelessWidget {
   final String? avatarInitial;
   final VoidCallback? onNotificationsPressed;
   final VoidCallback? onBack;
+  final VoidCallback? onAvatarPressed;
   final bool showNotifications;
   final bool showBrandLabel;
 
@@ -35,6 +37,23 @@ class CarexTopBar extends StatelessWidget {
     }
 
     final initial = avatarInitial;
+    final avatar = CircleAvatar(
+      radius: 16,
+      backgroundColor: colorScheme.surfaceContainerHigh,
+      child: initial == null || initial.isEmpty
+          ? Icon(
+              Icons.person_outline_rounded,
+              size: 18,
+              color: colorScheme.onSurfaceVariant,
+            )
+          : Text(
+              initial,
+              style: textTheme.labelMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+    );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -122,27 +141,42 @@ class CarexTopBar extends StatelessWidget {
                   ),
                 ),
               const SizedBox(width: 4),
-              Semantics(
-                label: 'Profile avatar',
-                image: true,
-                child: CircleAvatar(
-                  radius: 16,
-                  backgroundColor: colorScheme.surfaceContainerHigh,
-                  child: initial == null || initial.isEmpty
-                      ? Icon(
-                          Icons.person_outline_rounded,
-                          size: 18,
-                          color: colorScheme.onSurfaceVariant,
-                        )
-                      : Text(
-                          initial,
-                          style: textTheme.labelMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
+              if (onAvatarPressed != null)
+                Semantics(
+                  label: 'Open profile',
+                  button: true,
+                  child: Material(
+                    color: Colors.transparent,
+                    shape: const CircleBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      key: const ValueKey<String>('top-bar-profile-avatar'),
+                      customBorder: const CircleBorder(),
+                      onTap: onAvatarPressed,
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: avatar,
                         ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Semantics(
+                  label: 'Profile avatar',
+                  image: true,
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: avatar,
+                    ),
+                  ),
                 ),
-              ),
             ],
           ),
         ),

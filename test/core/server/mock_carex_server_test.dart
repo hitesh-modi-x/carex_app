@@ -70,6 +70,50 @@ void main() {
       expect(fields, hasLength(4));
     });
 
+    test('serves the report details route as JSON', () async {
+      final server = MockCarexServer(
+        latency: Duration.zero,
+        clock: () => DateTime(2026, 11, 22, 9, 16),
+      );
+      final response = await server.handle(
+        method: 'GET',
+        path: MockCarexServer.reportDetailsPath,
+      );
+
+      expect(response.statusCode, 200);
+
+      final payload = jsonDecode(response.body) as Map<String, dynamic>;
+      final trend = payload['trend'] as Map<String, dynamic>;
+      final points = trend['points'] as List<dynamic>;
+
+      expect(payload['title'], 'Lipid & Cardiovascular');
+      expect(payload['provider'], 'Quest Diagnostics');
+      expect(payload['collectedOn'], DateTime(2026, 8, 28).toIso8601String());
+      expect(points, hasLength(3));
+      expect(payload['historicalScans'], hasLength(3));
+    });
+
+    test('serves the reports archive route as JSON', () async {
+      final server = MockCarexServer(
+        latency: Duration.zero,
+        clock: () => DateTime(2026, 11, 22, 9, 16),
+      );
+      final response = await server.handle(
+        method: 'GET',
+        path: MockCarexServer.reportsPath,
+      );
+
+      expect(response.statusCode, 200);
+
+      final payload = jsonDecode(response.body) as Map<String, dynamic>;
+      final reports = payload['reports'] as List<dynamic>;
+
+      expect(payload['title'], 'Clinical Dossiers');
+      expect(payload['totalReportCount'], 14);
+      expect(reports, hasLength(5));
+      expect((reports.first as Map<String, dynamic>)['id'], 'quest-lipid');
+    });
+
     test('answers unknown routes with a 404', () async {
       final server = MockCarexServer(latency: Duration.zero);
       final response = await server.handle(method: 'GET', path: '/v1/nope');

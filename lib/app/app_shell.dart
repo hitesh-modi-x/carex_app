@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/health_overview/presentation/health_overview_screen.dart';
 import '../../features/report_upload/presentation/report_upload_screen.dart';
+import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/user_profile/presentation/user_profile_screen.dart';
+import 'app_tabs.dart';
 
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({super.key});
-
-  @override
-  State<AppShell> createState() => _AppShellState();
-}
-
-class _AppShellState extends State<AppShell> {
-  int _selectedIndex = 0;
 
   static const List<_Destination> _destinations = <_Destination>[
     _Destination(
@@ -26,9 +22,9 @@ class _AppShellState extends State<AppShell> {
       selectedIcon: Icons.bar_chart,
     ),
     _Destination(
-      label: 'Scanner',
-      icon: Icons.document_scanner_outlined,
-      selectedIcon: Icons.document_scanner,
+      label: 'Reports',
+      icon: Icons.description_outlined,
+      selectedIcon: Icons.description,
     ),
     _Destination(
       label: 'Profile',
@@ -38,31 +34,44 @@ class _AppShellState extends State<AppShell> {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tab = ref.watch(appTabProvider);
+
+    void openUpload() {
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(builder: (_) => const ReportUploadScreen()),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: IndexedStack(
-          index: _selectedIndex,
+          index: tab.index,
           children: <Widget>[
             const HealthOverviewScreen(),
             const _ComingSoonTab(
               label: 'Biomarkers',
               icon: Icons.bar_chart_outlined,
             ),
-            const ReportUploadScreen(),
+            const ReportsScreen(),
             const UserProfileScreen(),
           ],
         ),
       ),
-      floatingActionButton: _selectedIndex == 0
-          ? _ScanReportFab(onPressed: () => setState(() => _selectedIndex = 2))
-          : null,
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      floatingActionButton: switch (tab) {
+        AppTab.overview => _ScanReportFab(onPressed: openUpload),
+        AppTab.reports => _UploadReportFab(onPressed: openUpload),
+        _ => null,
+      },
+      floatingActionButtonLocation: tab == AppTab.reports
+          ? FloatingActionButtonLocation.centerFloat
+          : FloatingActionButtonLocation.endFloat,
       bottomNavigationBar: _CarexBottomNav(
         destinations: _destinations,
-        selectedIndex: _selectedIndex,
-        onSelected: (index) => setState(() => _selectedIndex = index),
+        selectedIndex: tab.index,
+        onSelected: (index) =>
+            ref.read(appTabProvider.notifier).select(AppTab.values[index]),
       ),
     );
   }
@@ -197,6 +206,35 @@ class _ScanReportFab extends StatelessWidget {
         style: theme.textTheme.bodySmall?.copyWith(
           color: colorScheme.onPrimary,
           fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _UploadReportFab extends StatelessWidget {
+  const _UploadReportFab({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return FloatingActionButton.extended(
+      onPressed: onPressed,
+      backgroundColor: colorScheme.primary,
+      foregroundColor: colorScheme.onPrimary,
+      elevation: 3,
+      shape: const StadiumBorder(),
+      icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+      label: Text(
+        'UPLOAD NEW REPORT',
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: colorScheme.onPrimary,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.6,
         ),
       ),
     );

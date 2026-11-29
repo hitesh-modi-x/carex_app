@@ -18,6 +18,8 @@ class MockCarexServer {
   static const String healthOverviewPath = '/v1/health-overview';
   static const String userProfilePath = '/v1/user-profile';
   static const String reportVerificationPath = '/v1/report-verification';
+  static const String reportDetailsPath = '/v1/report-details';
+  static const String reportsPath = '/v1/reports';
 
   final Duration latency;
   final DateTime Function() _clock;
@@ -42,6 +44,14 @@ class MockCarexServer {
       ('GET', reportVerificationPath) => MockHttpResponse(
         statusCode: 200,
         body: jsonEncode(_buildReportVerificationPayload()),
+      ),
+      ('GET', reportDetailsPath) => MockHttpResponse(
+        statusCode: 200,
+        body: jsonEncode(_buildReportDetailsPayload()),
+      ),
+      ('GET', reportsPath) => MockHttpResponse(
+        statusCode: 200,
+        body: jsonEncode(_buildReportsPayload()),
       ),
       _ => MockHttpResponse(
         statusCode: 404,
@@ -320,6 +330,337 @@ class MockCarexServer {
           'verified': true,
           'canEdit': false,
           'initiallyAccepted': true,
+        },
+      ],
+    };
+  }
+
+  Map<String, dynamic> _buildReportDetailsPayload() {
+    const monthAbbreviations = <String>[
+      'JAN',
+      'FEB',
+      'MAR',
+      'APR',
+      'MAY',
+      'JUN',
+      'JUL',
+      'AUG',
+      'SEP',
+      'OCT',
+      'NOV',
+      'DEC',
+    ];
+    const monthNames = <String>[
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+
+    final now = _clock();
+    final collected = DateTime(now.year, 8, 28);
+    final previous = DateTime(now.year, 3, 12);
+    final older = DateTime(now.year - 1, 10, 15);
+
+    String shortLabel(DateTime date) {
+      final year = (date.year % 100).toString().padLeft(2, '0');
+      return "${monthAbbreviations[date.month - 1]} '$year";
+    }
+
+    String fullLabel(DateTime date) {
+      return '${monthNames[date.month - 1]} ${date.day}, ${date.year}';
+    }
+
+    return <String, dynamic>{
+      'categoryLabel': 'Diagnostic Analysis',
+      'title': 'Lipid & Cardiovascular',
+      'provider': 'Quest Diagnostics',
+      'accession': '#QD-89104',
+      'collectedOn': collected.toIso8601String(),
+      'physician': 'Dr. Marcus Vance',
+      'scanFileName': 'Quest-Aug28-${now.year}.pdf',
+      'primaryBiomarker': <String, dynamic>{
+        'name': 'Low-Density Lipoprotein (LDL-C)',
+        'value': '142',
+        'unit': 'mg/dL',
+        'statusLabel': 'Elevated (Target < 100)',
+        'trendLabel': '+32 mg/dL vs Mar ${previous.year} panel',
+        'trendUp': true,
+        'rangeStartLabel': '0 Optimal',
+        'rangeTargetLabel': '100 Target',
+        'rangeCurrentLabel': '142 Current',
+        'rangeHighLabel': '190+ High',
+        'optimalFraction': 0.5,
+        'targetFraction': 0.2,
+        'pinPosition': 0.71,
+      },
+      'trend': <String, dynamic>{
+        'derivedLabel': 'Derived from 3 verified laboratory scans',
+        'windowLabel': '10 MONTH WINDOW',
+        'trajectoryLabel': 'Trajectory: +39.2%',
+        'timeframes': <String>['1M', '6M', '1Y', 'All'],
+        'selectedTimeframe': '1Y',
+        'chartMinValue': 80,
+        'chartMaxValue': 160,
+        'baselineValue': 100,
+        'baselineLabel': 'TARGET BASELINE: 100 mg/dL',
+        'points': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'shortLabel': shortLabel(older),
+            'fullDate': fullLabel(older),
+            'value': '102',
+            'unit': 'mg/dL',
+            'status': 'Normal',
+            'source': 'Metro Health',
+          },
+          <String, dynamic>{
+            'shortLabel': shortLabel(previous),
+            'fullDate': fullLabel(previous),
+            'value': '110',
+            'unit': 'mg/dL',
+            'status': 'Borderline',
+            'source': 'Labcorp',
+          },
+          <String, dynamic>{
+            'shortLabel': shortLabel(collected),
+            'fullDate': fullLabel(collected),
+            'value': '142',
+            'unit': 'mg/dL',
+            'status': 'Elevated',
+            'source': 'Quest',
+          },
+        ],
+      },
+      'historicalScans': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'provider': 'Quest Diagnostics',
+          'panel': 'Comprehensive Lipid',
+          'biomarkerCount': 8,
+          'value': '142',
+          'unit': 'mg/dL',
+          'accent': 'elevated',
+          'glyph': 'scanner',
+          'collectedOn': collected.toIso8601String(),
+          'verified': true,
+        },
+        <String, dynamic>{
+          'provider': 'Labcorp Screening',
+          'panel': 'Annual Wellness Panel',
+          'biomarkerCount': 14,
+          'value': '110',
+          'unit': 'mg/dL',
+          'accent': 'neutral',
+          'glyph': 'document',
+          'collectedOn': previous.toIso8601String(),
+          'verified': true,
+        },
+        <String, dynamic>{
+          'provider': 'Metro Health System',
+          'panel': 'Preventive Bloodwork',
+          'biomarkerCount': 6,
+          'value': '102',
+          'unit': 'mg/dL',
+          'accent': 'secondary',
+          'glyph': 'clinical',
+          'collectedOn': older.toIso8601String(),
+          'verified': true,
+        },
+      ],
+      'physicianNote': <String, dynamic>{
+        'doctorName': 'Dr. Sarah Jenkins, MD',
+        'reviewLabel': 'Cardiology Review',
+        'note':
+            '“LDL elevation observed continuously across the last 6 months. '
+            'Dietary adjustment recommended before medication considerations. '
+            'Let’s re-test fasting lipid in 90 days.”',
+        'taskLabel': 'Schedule re-test fasting lipid in 90 days',
+        'taskDueLabel': 'Nov ${now.year}',
+      },
+    };
+  }
+
+  Map<String, dynamic> _buildReportsPayload() {
+    final now = _clock();
+    final lipidDate = DateTime(now.year, 8, 28);
+    final metabolicDate = DateTime(now.year, 3, 12);
+    final pathologyDate = DateTime(now.year - 1, 10, 15);
+    final endocrineDate = DateTime(now.year - 1, 6, 4);
+    final imagingDate = DateTime(now.year - 1, 1, 22);
+
+    return <String, dynamic>{
+      'archiveLabel': 'Clinical Dossier Archive',
+      'vaultLabel': 'Vault Encrypted',
+      'title': 'Clinical Dossiers',
+      'totalScans': 14,
+      'totalMarkers': 42,
+      'totalReportCount': 14,
+      'reports': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'quest-lipid',
+          'category': 'lipid',
+          'collectedOn': lipidDate.toIso8601String(),
+          'markerLabel': 'LOINC 24331-1',
+          'statusLabel': '1 Flag',
+          'statusTone': 'alert',
+          'provider': 'Quest Diagnostics',
+          'panel': 'Comprehensive Lipid & Cardio Panel',
+          'format': 'pdf',
+          'fileMetaLabel': 'PDF • 2.4 MB',
+          'sourceLabel': 'Quest Health Portal Sync',
+          'quickSummary': <Map<String, dynamic>>[],
+          'summaryNote': null,
+          'details': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'label': 'Ordering Physician:',
+              'value': 'Dr. Marcus Vance, MD (Cardiology)',
+            },
+            <String, dynamic>{
+              'label': 'Accession / Lab ID:',
+              'value': '#QD-89104-B',
+            },
+            <String, dynamic>{
+              'label': 'Specimen Status:',
+              'value': 'Fasting 12h • Serum Verified',
+            },
+          ],
+          'biomarkers': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'name': 'LDL Cholesterol',
+              'value': '142',
+              'unit': 'mg/dL',
+              'referenceLabel': 'Target: < 100 mg/dL',
+              'statusLabel': 'Elevated',
+              'tone': 'alert',
+            },
+            <String, dynamic>{
+              'name': 'Total Cholesterol',
+              'value': '228',
+              'unit': 'mg/dL',
+              'referenceLabel': 'Ref Standard: < 200 mg/dL',
+              'statusLabel': null,
+              'tone': 'neutral',
+            },
+            <String, dynamic>{
+              'name': 'HDL Cholesterol',
+              'value': '54',
+              'unit': 'mg/dL',
+              'referenceLabel': 'Target: > 50 mg/dL',
+              'statusLabel': 'Optimal',
+              'tone': 'positive',
+            },
+            <String, dynamic>{
+              'name': 'Triglycerides',
+              'value': '145',
+              'unit': 'mg/dL',
+              'referenceLabel': 'Normal: < 150 mg/dL',
+              'statusLabel': null,
+              'tone': 'neutral',
+            },
+          ],
+          'detailCtaLabel': null,
+        },
+        <String, dynamic>{
+          'id': 'labcorp-metabolic',
+          'category': 'metabolic',
+          'collectedOn': metabolicDate.toIso8601String(),
+          'markerLabel': '14 Markers',
+          'statusLabel': 'All Normal',
+          'statusTone': 'positive',
+          'provider': 'Labcorp Screening',
+          'panel': 'Annual Comprehensive Metabolic Panel',
+          'format': 'scan',
+          'fileMetaLabel': 'PDF • 1.8 MB',
+          'sourceLabel': 'Mobile High-Res Scan',
+          'quickSummary': <Map<String, dynamic>>[
+            <String, dynamic>{'label': 'Glucose:', 'value': '92 mg/dL'},
+            <String, dynamic>{'label': 'Creatinine:', 'value': '0.9 mg/dL'},
+            <String, dynamic>{'label': 'eGFR:', 'value': '>90'},
+          ],
+          'summaryNote': null,
+          'details': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'label': 'Facility:',
+              'value': 'Labcorp Pacific Diagnostic Center',
+            },
+            <String, dynamic>{
+              'label': 'Status:',
+              'value': 'Clinical Review Complete • Synced to Apple Health',
+            },
+          ],
+          'biomarkers': <Map<String, dynamic>>[],
+          'detailCtaLabel': 'Open Complete Metabolic Report',
+        },
+        <String, dynamic>{
+          'id': 'metro-cbc',
+          'category': 'pathology',
+          'collectedOn': pathologyDate.toIso8601String(),
+          'markerLabel': 'Hematology',
+          'statusLabel': 'Baseline Normal',
+          'statusTone': 'positive',
+          'provider': 'Metro Health System',
+          'panel': 'Preventive Bloodwork & CBC with Differential',
+          'format': 'document',
+          'fileMetaLabel': 'Scanned Document • 3.1 MB',
+          'sourceLabel': 'In-Clinic Capture',
+          'quickSummary': <Map<String, dynamic>>[
+            <String, dynamic>{'label': 'Hemoglobin:', 'value': '14.2 g/dL'},
+            <String, dynamic>{'label': 'WBC:', 'value': '6.4 k/uL'},
+            <String, dynamic>{'label': 'Platelets:', 'value': '240k'},
+          ],
+          'summaryNote': null,
+          'details': <Map<String, dynamic>>[],
+          'biomarkers': <Map<String, dynamic>>[],
+          'detailCtaLabel': 'View Complete CBC Differential Panel',
+        },
+        <String, dynamic>{
+          'id': 'quest-endocrine',
+          'category': 'metabolic',
+          'collectedOn': endocrineDate.toIso8601String(),
+          'markerLabel': 'Endocrine',
+          'statusLabel': 'Pre-Diabetic Range',
+          'statusTone': 'neutral',
+          'provider': 'Quest Diagnostics',
+          'panel': 'Endocrine & Thyroid Profile',
+          'format': 'portal',
+          'fileMetaLabel': 'Direct Portal Import • 1.2 MB',
+          'sourceLabel': null,
+          'quickSummary': <Map<String, dynamic>>[
+            <String, dynamic>{'label': 'HbA1c:', 'value': '6.1%'},
+            <String, dynamic>{'label': 'TSH:', 'value': '1.84 mIU/L'},
+            <String, dynamic>{'label': 'Free T4:', 'value': '1.2 ng/dL'},
+          ],
+          'summaryNote': null,
+          'details': <Map<String, dynamic>>[],
+          'biomarkers': <Map<String, dynamic>>[],
+          'detailCtaLabel': 'Examine Glycemic Trends',
+        },
+        <String, dynamic>{
+          'id': 'cityhealth-imaging',
+          'category': 'imaging',
+          'collectedOn': imagingDate.toIso8601String(),
+          'markerLabel': 'Radiology',
+          'statusLabel': 'Clear',
+          'statusTone': 'positive',
+          'provider': 'CityHealth Diagnostic Imaging',
+          'panel': 'Chest X-Ray & Cardio Scan Report',
+          'format': 'dicom',
+          'fileMetaLabel': 'DICOM & PDF • 18.4 MB',
+          'sourceLabel': 'PACS Export',
+          'quickSummary': <Map<String, dynamic>>[],
+          'summaryNote':
+              'Radiologist verified: Cardiothoracic ratio within '
+              'physiological limits. Lungs clear.',
+          'details': <Map<String, dynamic>>[],
+          'biomarkers': <Map<String, dynamic>>[],
+          'detailCtaLabel': 'Launch DICOM Web Viewer',
         },
       ],
     };

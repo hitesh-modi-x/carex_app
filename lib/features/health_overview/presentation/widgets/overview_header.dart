@@ -5,7 +5,9 @@ import '../../../../core/constants/assets.dart';
 import '../health_overview_providers.dart';
 
 class OverviewHeader extends ConsumerWidget {
-  const OverviewHeader({super.key});
+  const OverviewHeader({super.key, this.onAvatarTap});
+
+  final VoidCallback? onAvatarTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,6 +25,17 @@ class OverviewHeader extends ConsumerWidget {
     final initial = firstName == null || firstName.isEmpty
         ? 'C'
         : firstName[0].toUpperCase();
+    final avatar = CircleAvatar(
+      radius: 16,
+      backgroundColor: colorScheme.surfaceContainerHigh,
+      child: Text(
+        initial,
+        style: textTheme.labelMedium?.copyWith(
+          color: colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -65,17 +78,39 @@ class OverviewHeader extends ConsumerWidget {
               style: textTheme.labelSmall?.copyWith(color: colorScheme.outline),
             ),
             const Spacer(),
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: colorScheme.surfaceContainerHigh,
-              child: Text(
-                initial,
-                style: textTheme.labelMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
+            if (onAvatarTap != null)
+              Semantics(
+                label: 'Open profile',
+                button: true,
+                child: Material(
+                  color: Colors.transparent,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    key: const ValueKey<String>('overview-profile-avatar'),
+                    customBorder: const CircleBorder(),
+                    onTap: onAvatarTap,
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: avatar,
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            else
+              Semantics(
+                label: 'Profile avatar',
+                image: true,
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Align(alignment: Alignment.centerRight, child: avatar),
                 ),
               ),
-            ),
           ],
         ),
       ),

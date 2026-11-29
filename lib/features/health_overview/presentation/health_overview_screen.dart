@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/app_tabs.dart';
 import '../../../core/errors/result.dart';
 import '../../../core/utils/date_formats.dart';
 import '../../../shared/widgets/section_header.dart';
+import '../../report_details/presentation/report_details_screen.dart';
 import '../domain/entities.dart';
 import 'health_overview_providers.dart';
 import 'widgets/biomarker_trends.dart';
@@ -22,7 +24,7 @@ class HealthOverviewScreen extends ConsumerWidget {
 
     return Column(
       children: <Widget>[
-        const OverviewHeader(),
+        OverviewHeader(onAvatarTap: () => showUserProfile(context, ref)),
         Expanded(
           child: switch (state) {
             AsyncData(:final value) => value.fold(
@@ -99,8 +101,11 @@ class _OverviewContent extends ConsumerWidget {
           const SizedBox(height: 8),
           PriorityFocusCard(
             focus: focus,
-            onReview: () =>
-                showSnackBar('Opening lab findings for ${focus.title}...'),
+            onReview: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => const ReportDetailsScreen(),
+              ),
+            ),
           ),
           const SizedBox(height: 24),
           SectionHeader(
@@ -118,11 +123,19 @@ class _OverviewContent extends ConsumerWidget {
           DiagnosticReports(
             reports: overview.diagnosticReports,
             totalCount: overview.totalReportCount,
-            onViewAll: () => showSnackBar(
-              'All ${overview.totalReportCount} records are coming soon.',
-            ),
-            onReportTap: (report) =>
-                showSnackBar('Opening ${report.provider} report...'),
+            onViewAll: () =>
+                ref.read(appTabProvider.notifier).select(AppTab.reports),
+            onReportTap: (report) {
+              if (report.panel.toLowerCase().contains('lipid')) {
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ReportDetailsScreen(),
+                  ),
+                );
+                return;
+              }
+              showSnackBar('Opening ${report.provider} report...');
+            },
           ),
         ],
       ),

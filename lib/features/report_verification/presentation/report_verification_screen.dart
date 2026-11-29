@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/app_tabs.dart';
 import '../../../core/errors/result.dart';
 import '../../../core/utils/date_formats.dart';
 import '../../../shared/widgets/carex_top_bar.dart';
@@ -31,6 +32,7 @@ class ReportVerificationScreen extends ConsumerWidget {
               showBrandLabel: false,
               showNotifications: false,
               onBack: () => Navigator.of(context).maybePop(),
+              onAvatarPressed: () => showUserProfile(context, ref),
             ),
             Expanded(
               child: switch (state) {
