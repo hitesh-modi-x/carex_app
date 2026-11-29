@@ -17,6 +17,10 @@ String formatShortDate(DateTime date) {
   return '${_monthAbbreviations[date.month - 1]} ${date.day}';
 }
 
+String formatMonthDayYear(DateTime date) {
+  return '${_monthAbbreviations[date.month - 1]} ${date.day}, ${date.year}';
+}
+
 String formatClockTime(DateTime time) {
   final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
   final minute = time.minute.toString().padLeft(2, '0');

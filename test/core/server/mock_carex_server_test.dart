@@ -25,6 +25,51 @@ void main() {
       expect(payload['biomarkerTrends'], isA<Map<String, dynamic>>());
     });
 
+    test('serves the user profile route as JSON', () async {
+      final server = MockCarexServer(
+        latency: Duration.zero,
+        clock: () => DateTime(2026, 11, 22, 9, 16),
+      );
+      final response = await server.handle(
+        method: 'GET',
+        path: MockCarexServer.userProfilePath,
+      );
+
+      expect(response.statusCode, 200);
+
+      final payload = jsonDecode(response.body) as Map<String, dynamic>;
+      final identity = payload['identity'] as Map<String, dynamic>;
+      final repository = payload['repository'] as Map<String, dynamic>;
+      final preferences = payload['preferences'] as List<dynamic>;
+
+      expect(payload['id'], 'CX-88492');
+      expect(identity['lastName'], 'Jenkins');
+      expect(repository['scans'], 14);
+      expect(preferences, hasLength(4));
+    });
+
+    test('serves the report verification route as JSON', () async {
+      final server = MockCarexServer(
+        latency: Duration.zero,
+        clock: () => DateTime(2026, 11, 22, 9, 16),
+      );
+      final response = await server.handle(
+        method: 'GET',
+        path: MockCarexServer.reportVerificationPath,
+      );
+
+      expect(response.statusCode, 200);
+
+      final payload = jsonDecode(response.body) as Map<String, dynamic>;
+      final fields = payload['fields'] as List<dynamic>;
+
+      expect(payload['reportTitle'], 'Quest Diagnostics Lipid Panel');
+      expect(payload['collectedOn'], DateTime(2026, 8, 28).toIso8601String());
+      expect(payload['pageCount'], 1);
+      expect(payload['sourceTargets'], hasLength(2));
+      expect(fields, hasLength(4));
+    });
+
     test('answers unknown routes with a 404', () async {
       final server = MockCarexServer(latency: Duration.zero);
       final response = await server.handle(method: 'GET', path: '/v1/nope');

@@ -68,7 +68,13 @@ void main() {
     expect(find.text('Scan Report'), findsOneWidget);
     expect(find.text('Overview'), findsOneWidget);
     expect(find.text('Biomarkers'), findsOneWidget);
-    expect(find.text('Upload'), findsOneWidget);
+    expect(find.text('Scanner'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sarah Jenkins, PhD'), findsOneWidget);
+    expect(find.text('Live Telemetry Linked'), findsOneWidget);
   });
 }

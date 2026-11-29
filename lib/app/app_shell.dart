@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../features/health_overview/presentation/health_overview_screen.dart';
+import '../../features/report_upload/presentation/report_upload_screen.dart';
+import '../../features/user_profile/presentation/user_profile_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -15,23 +17,23 @@ class _AppShellState extends State<AppShell> {
   static const List<_Destination> _destinations = <_Destination>[
     _Destination(
       label: 'Overview',
-      icon: Icons.space_dashboard_outlined,
-      selectedIcon: Icons.space_dashboard,
-    ),
-    _Destination(
-      label: 'Biomarkers',
       icon: Icons.monitor_heart_outlined,
       selectedIcon: Icons.monitor_heart,
     ),
     _Destination(
-      label: 'Upload',
-      icon: Icons.cloud_upload_outlined,
-      selectedIcon: Icons.cloud_upload,
+      label: 'Biomarkers',
+      icon: Icons.bar_chart_outlined,
+      selectedIcon: Icons.bar_chart,
+    ),
+    _Destination(
+      label: 'Scanner',
+      icon: Icons.document_scanner_outlined,
+      selectedIcon: Icons.document_scanner,
     ),
     _Destination(
       label: 'Profile',
-      icon: Icons.account_circle_outlined,
-      selectedIcon: Icons.account_circle,
+      icon: Icons.person_outline_rounded,
+      selectedIcon: Icons.person_rounded,
     ),
   ];
 
@@ -44,12 +46,18 @@ class _AppShellState extends State<AppShell> {
           index: _selectedIndex,
           children: <Widget>[
             const HealthOverviewScreen(),
-            for (final destination in _destinations.skip(1))
-              _ComingSoonTab(label: destination.label, icon: destination.icon),
+            const _ComingSoonTab(
+              label: 'Biomarkers',
+              icon: Icons.bar_chart_outlined,
+            ),
+            const ReportUploadScreen(),
+            const UserProfileScreen(),
           ],
         ),
       ),
-      floatingActionButton: _selectedIndex == 0 ? const _ScanReportFab() : null,
+      floatingActionButton: _selectedIndex == 0
+          ? _ScanReportFab(onPressed: () => setState(() => _selectedIndex = 2))
+          : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       bottomNavigationBar: _CarexBottomNav(
         destinations: _destinations,
@@ -168,7 +176,9 @@ class _NavItem extends StatelessWidget {
 }
 
 class _ScanReportFab extends StatelessWidget {
-  const _ScanReportFab();
+  const _ScanReportFab({required this.onPressed});
+
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -176,13 +186,7 @@ class _ScanReportFab extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return FloatingActionButton.extended(
-      onPressed: () {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(content: Text('Report scanning is coming soon.')),
-          );
-      },
+      onPressed: onPressed,
       backgroundColor: colorScheme.primary,
       foregroundColor: colorScheme.onPrimary,
       elevation: 3,

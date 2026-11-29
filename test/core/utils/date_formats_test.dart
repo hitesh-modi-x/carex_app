@@ -13,6 +13,10 @@ void main() {
     expect(formatShortDate(DateTime(2026, 3, 2)), 'Mar 2');
   });
 
+  test('formats month, day and year', () {
+    expect(formatMonthDayYear(DateTime(2027, 11, 14)), 'Nov 14, 2027');
+  });
+
   test('greets according to the time of day', () {
     expect(greetingForTime(DateTime(2026, 11, 22, 8)), 'Good morning');
     expect(greetingForTime(DateTime(2026, 11, 22, 14)), 'Good afternoon');
