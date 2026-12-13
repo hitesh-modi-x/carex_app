@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/app_tabs.dart';
 import '../../../shared/widgets/carex_top_bar.dart';
+import '../../patients/presentation/widgets/patient_selector.dart';
 import '../../report_verification/presentation/report_verification_screen.dart';
 import '../domain/entities.dart';
 import 'report_upload_providers.dart';
@@ -64,6 +65,11 @@ class ReportUploadScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
                 children: <Widget>[
                   const _IntroSection(),
+                  const SizedBox(height: 16),
+                  const PatientSelector(
+                    showUploadHeader: true,
+                    showRegister: true,
+                  ),
                   const SizedBox(height: 16),
                   UploadModeSelector(
                     mode: state.mode,

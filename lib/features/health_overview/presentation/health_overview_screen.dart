@@ -5,6 +5,7 @@ import '../../../app/app_tabs.dart';
 import '../../../core/errors/result.dart';
 import '../../../core/utils/date_formats.dart';
 import '../../../shared/widgets/section_header.dart';
+import '../../patients/presentation/widgets/patient_selector.dart';
 import '../../report_details/presentation/report_details_screen.dart';
 import '../domain/entities.dart';
 import 'health_overview_providers.dart';
@@ -87,6 +88,8 @@ class _OverviewContent extends ConsumerWidget {
             lastSyncedAt: overview.lastSyncedAt,
             onRefresh: refresh,
           ),
+          const SizedBox(height: 16),
+          const PatientSelector(label: 'Patient'),
           const SizedBox(height: 24),
           HealthIndexCard(index: overview.healthIndex),
           const SizedBox(height: 16),

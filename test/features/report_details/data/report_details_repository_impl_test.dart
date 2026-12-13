@@ -89,4 +89,12 @@ class _FailingApiClient implements CarexApiClient {
   Future<Map<String, dynamic>> get(String path) async {
     throw const ApiException(message: 'offline', statusCode: 503);
   }
+
+  @override
+  Future<Map<String, dynamic>> post(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    throw const ApiException(message: 'offline', statusCode: 503);
+  }
 }

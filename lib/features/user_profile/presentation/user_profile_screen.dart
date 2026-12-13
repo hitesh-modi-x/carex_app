@@ -11,6 +11,7 @@ import 'widgets/membership_card.dart';
 import 'widgets/profile_actions.dart';
 import 'widgets/profile_footer.dart';
 import 'widgets/profile_identity_card.dart';
+import 'widgets/profile_patients_section.dart';
 import 'widgets/repository_telemetry_card.dart';
 import 'widgets/system_preferences_card.dart';
 
@@ -131,6 +132,11 @@ class _ProfileContent extends ConsumerWidget {
               identity: profile.identity,
               onEditProfile: () => notify('Profile editing is coming soon.'),
             ),
+          ),
+          const SizedBox(height: 16),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12),
+            child: ProfilePatientsSection(),
           ),
           const SizedBox(height: 16),
           Padding(

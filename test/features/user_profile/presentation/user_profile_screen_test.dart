@@ -53,7 +53,7 @@ void main() {
     expect(find.text('Rh Positive (Confirmed)'), findsOneWidget);
     expect(find.text('Dr. Marcus Vance'), findsOneWidget);
     expect(find.text('CityHealth Cardiology'), findsOneWidget);
-    expect(find.text('David Jenkins'), findsOneWidget);
+    expect(find.text('David Jenkins'), findsNWidgets(2));
     expect(find.text('Spouse • (555) 019-2831'), findsOneWidget);
     expect(find.text('Quest & Labcorp'), findsOneWidget);
 

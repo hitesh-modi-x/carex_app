@@ -39,7 +39,7 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Sarah'), findsOneWidget);
+    expect(find.textContaining('Sarah'), findsNWidgets(2));
     expect(find.text('All systems synchronized'), findsOneWidget);
     expect(find.text('09:14 AM'), findsOneWidget);
     expect(find.text('88'), findsOneWidget);

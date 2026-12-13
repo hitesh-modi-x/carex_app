@@ -13,20 +13,25 @@ class MockCarexServer {
   MockCarexServer({
     this.latency = const Duration(milliseconds: 550),
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now {
+    _patients = _seedPatients(_clock());
+  }
 
   static const String healthOverviewPath = '/v1/health-overview';
   static const String userProfilePath = '/v1/user-profile';
   static const String reportVerificationPath = '/v1/report-verification';
   static const String reportDetailsPath = '/v1/report-details';
   static const String reportsPath = '/v1/reports';
+  static const String patientRegistryPath = '/v1/patient-registry';
 
   final Duration latency;
   final DateTime Function() _clock;
+  late final List<Map<String, dynamic>> _patients;
 
   Future<MockHttpResponse> handle({
     required String method,
     required String path,
+    Map<String, dynamic>? body,
   }) async {
     if (latency > Duration.zero) {
       await Future<void>.delayed(latency);
@@ -36,6 +41,14 @@ class MockCarexServer {
       ('GET', healthOverviewPath) => MockHttpResponse(
         statusCode: 200,
         body: jsonEncode(_buildHealthOverviewPayload()),
+      ),
+      ('GET', patientRegistryPath) => MockHttpResponse(
+        statusCode: 200,
+        body: jsonEncode(_buildPatientsPayload()),
+      ),
+      ('POST', patientRegistryPath) => MockHttpResponse(
+        statusCode: 201,
+        body: jsonEncode(_addPatient(body ?? const <String, dynamic>{})),
       ),
       ('GET', userProfilePath) => MockHttpResponse(
         statusCode: 200,
@@ -62,6 +75,58 @@ class MockCarexServer {
         }),
       ),
     };
+  }
+
+  List<Map<String, dynamic>> _seedPatients(DateTime now) {
+    return <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'CX-P-1042',
+        'firstName': 'Sarah',
+        'lastName': 'Jenkins',
+        'relationship': 'self',
+        'reportCount': 8,
+        'updatedAt': DateTime(now.year, 8, 28).toIso8601String(),
+      },
+      <String, dynamic>{
+        'id': 'CX-P-1043',
+        'firstName': 'David',
+        'lastName': 'Jenkins',
+        'relationship': 'spouse',
+        'reportCount': 4,
+        'updatedAt': DateTime(now.year, 7, 14).toIso8601String(),
+      },
+      <String, dynamic>{
+        'id': 'CX-P-1044',
+        'firstName': 'Maya',
+        'lastName': 'Jenkins',
+        'relationship': 'dependent',
+        'reportCount': 2,
+        'updatedAt': DateTime(now.year, 5, 3).toIso8601String(),
+      },
+    ];
+  }
+
+  Map<String, dynamic> _buildPatientsPayload() {
+    return <String, dynamic>{
+      'totalLinkedCount': _patients.length,
+      'patients': _patients,
+    };
+  }
+
+  Map<String, dynamic> _addPatient(Map<String, dynamic> body) {
+    final firstName = (body['firstName'] as String?)?.trim() ?? '';
+    final lastName = (body['lastName'] as String?)?.trim() ?? '';
+    final relationship = (body['relationship'] as String?) ?? 'other';
+    final patient = <String, dynamic>{
+      'id': 'CX-P-${1045 + _patients.length}',
+      'firstName': firstName,
+      'lastName': lastName,
+      'relationship': relationship,
+      'reportCount': 0,
+      'updatedAt': _clock().toIso8601String(),
+    };
+    _patients.insert(0, patient);
+    return patient;
   }
 
   Map<String, dynamic> _buildHealthOverviewPayload() {

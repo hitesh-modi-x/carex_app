@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/app_tabs.dart';
 import '../../../core/errors/result.dart';
 import '../../../shared/widgets/carex_top_bar.dart';
+import '../../patients/presentation/widgets/patient_selector.dart';
 import '../../report_details/presentation/report_details_screen.dart';
 import '../domain/entities.dart';
 import 'reports_providers.dart';
@@ -171,7 +172,9 @@ class _ReportsContent extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 104),
       children: <Widget>[
         _ArchiveHeader(archive: archive),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
+        const PatientSelector(label: 'Patient:'),
+        const SizedBox(height: 12),
         _SearchField(
           controller: searchController,
           query: query,
